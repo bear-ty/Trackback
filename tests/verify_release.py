@@ -48,18 +48,18 @@ def verify_demo(directory, model):
     original, result = load_motion(DEMO), load_motion(output)
     with np.load(output, allow_pickle=False) as archive:
         assert set(archive.files) == {"dof_pos", "root_pos", "root_rot", "fps"}
-    assert result.fps == 50 and result.dof_pos.shape == (101, 29)
+    assert result.fps == 50 and result.dof_pos.shape == (128, 29)
     stats = constraint_report(original, result, model.q_lo, model.q_hi)
-    # Independent FP32 reference on this procedural clip, from the original inference code.
+    # Independent FP32 edits from the original inference code on the sitting reference.
     # Rows are frames; columns span hip, knee, ankle, waist, elbow and wrist.
     expected = torch.tensor([
-        [-.0083882455, -.0040194318, -.0594233461, -.0026717945, -.0160442740, -.0252122134],
-        [-.0111105228, -.0018976890, -.1503594518, -.0021419623, -.0102474298, -.0382119641],
-        [-.0122181382,  .0009464021, -.1459176987,  .0004074828, -.0086038988, -.0313396901],
-        [-.0123754935,  .0035319484, -.1574400067,  .0028059967, -.0080034696, -.0305306632],
-        [-.0145290392,  .0018946189, -.1624413729,  .0022047388, -.0125805438, -.0426635444],
+        [-.0545446053,  .0532183014,  .0770610720, -.0049405345, -.0212488379,  .0197750088],
+        [ .0598163642, -.0069761290, -.1438091397, -.0055893208, -.0836936459,  .1328408271],
+        [ .0475318171,  .0026520209, -.1528768837,  .0008214029, -.0569761023,  .0884440318],
+        [ .0758492276, -.0195472594, -.0682986155,  .0352623910, -.1153343767,  .0927066356],
+        [ .0662971288, -.0508125350, -.0341650918,  .0688139573,  .0574397519,  .1620178968],
     ])
-    actual = (result.dof_pos - original.dof_pos)[[1, 25, 50, 75, 100]][:, [0, 3, 5, 12, 18, 28]]
+    actual = (result.dof_pos - original.dof_pos)[[1, 32, 64, 96, 127]][:, [0, 3, 5, 12, 18, 28]]
     torch.testing.assert_close(actual, expected, rtol=0, atol=1e-6)
     print(f"Demo: max edit {stats['max_edit_deg']:.6f}°, mean {stats['mean_edit_deg']:.6f}°, "
           f"reference error {(actual - expected).abs().max():.2e} rad")

@@ -20,21 +20,14 @@ TrackBack's plug-in residual adapter refines a Unitree G1 reference in a single 
 ## Release scope & roadmap
 
 - [x] Pretrained lightweight temporal residual adapter for Unitree G1 (Residual-Only, 242,569 parameters).
-- [x] Standalone single-pass inference and safety-bounded joint editing, with a procedural example and release verification.
+- [x] Standalone single-pass inference and safety-bounded joint editing, with a G1 sitting example and release verification.
 - [ ] Closed-loop execution-feedback training code (planned for a future release).
 
-This release contains the independently trained **Residual-Only** checkpoint from seed 42, update 20,340. The jointly tuned estimator head, world model, tracking policy and evaluation datasets are outside the release.
-
-| Evaluation in the paper | Raw | Residual-Only |
-| --- | ---: | ---: |
-| EMDB, executed G-MPJPE against registered human motion (Table 2B) | 344.75 mm | **315.48 mm** |
-| LaFAN1 Subject 5, executed G-MPBPE against the G1 command (Table 3) | 177.58 mm | **167.56 mm** |
-
-Table 2B averages paired execution errors over recordings. Table 3 uses 2,232 short windows with a fresh controller reset. Table S4 evaluates the same checkpoint on the frames reached by all three methods.
+This release contains the independently trained **Residual-Only** checkpoint. The jointly tuned estimator head, world model, tracking policy and evaluation datasets are outside the release.
 
 ## Recommended end-to-end pipeline
 
-**Frontend motion estimation.** We recommend BeyondRetarget to estimate the robot reference directly from monocular video. In the reported comparisons with two-stage human reconstruction and retargeting, it achieved the lowest execution error and exhibited fewer instances of motion collapse. Predicting explicit robot motion from visual observations also makes the estimation path differentiable end to end. During training, execution gradients can reach the visual estimator without passing through an offline retargeting optimizer. The base release supports real-time monocular teleoperation. [BeyondRetarget code](https://github.com/bear-ty/BeyondRetarget) · [Project page](https://bear-ty.github.io/Beyondretarget_page/)
+**Frontend motion estimation.** We recommend BeyondRetarget to estimate the robot reference directly from monocular video. In the reported comparisons with two-stage human reconstruction and retargeting, it achieved the lowest execution error and exhibited fewer instances of motion collapse. Predicting explicit robot motion from visual observations also makes the estimation path differentiable end to end. During training, execution gradients can reach the visual estimator without passing through an offline retargeting optimizer. [BeyondRetarget code](https://github.com/bear-ty/BeyondRetarget) · [Project page](https://bear-ty.github.io/Beyondretarget_page/)
 
 For offline video with a moving camera or a long global trajectory, BeyondRetarget Plus estimates world motion and also accepts SMPL sequences. For either frontend, export the G1 joints in SDK order using the joint-name metadata, and provide the pelvis trajectory in the Z-up world frame described below. [BeyondRetarget Plus code](https://github.com/bear-ty/BeyondRetarget_plus) · [Plus project page](https://bear-ty.github.io/BR_plus_web/)
 
@@ -49,7 +42,9 @@ pip install -r requirements.txt
 python infer.py --input assets/demo_motion.npz --output outputs/demo_refined.npz
 ```
 
-The demo is a two-second procedural knee bend with a torso turn. The CLI prints frame counts, elapsed time for resampling and refinement, mean and maximum absolute joint edits, first-frame error, root error and any increase in joint-limit violation.
+The demo contains the raw G1 reference from *Sitting without the bench*. As the person sits on a bench, the robot bends into a crouch. The file contains 128 frames at 50 Hz of estimated robot joint angles and pelvis motion from an EMDB recording. The quickstart refines this input with Residual-Only. The project page shows the jointly trained model tracking the same input. [Watch the case](https://bear-ty.github.io/Trackback_web/?case=sitting#gallery) · [EMDB (Kaufmann et al., ICCV 2023)](https://eth-ait.github.io/emdb/)
+
+The CLI prints frame counts, elapsed time for resampling and refinement, mean and maximum absolute joint edits, first-frame error, root error and any increase in joint-limit violation.
 
 To select a checkpoint and device, run
 
@@ -75,26 +70,25 @@ Each NPZ contains one continuous clip with at least one frame. Motion arrays acc
 | `root_rot` | `[T, 4]` | Unit quaternion **wxyz**, mapping pelvis-local axes into world axes |
 | `fps` | scalar | Positive source rate in Hz. Optional on input when supplying `--fps`. Output is 50 Hz. |
 
-The CLI uses the file's frame rate unless overridden by `--fps`. It samples timestamps starting at zero and ending at the last 50 Hz tick within the source interval. Joint angles and root positions use piecewise-linear interpolation. Root orientation follows the SO(3) geodesic between consecutive rotations using the logarithm and exponential maps.
-
-## Model and edit constraints
-
-The 70 per-frame features are 29 joint angles, 3 root coordinates, 6 root rotation entries, 3 root velocities and 29 joint velocities scaled by 0.1. Position and orientation are expressed relative to the first frame's horizontal origin and heading, retaining pelvis height. The rotation entries are the first two matrix columns flattened in row-major order.
-
-A 32-dimensional embedding of the first frame is broadcast across time. Five masked temporal convolutions with 128 channels and dilations 1, 2, 4, 8 and 16 use a bidirectional 63-frame receptive field. A zero-initialized pointwise head learned the 29 residual logits. The model runs once per clip and uses future frames.
-
-Equation (9) scales the signed output by the available joint margin in the direction of the edit. Each joint can move by at most 10° per frame. A zero logit gives an exact identity edit. Existing violations can shrink and each joint's violation can never increase. The first frame and padded frames receive zero edits. Both root arrays are copied from the 50 Hz input grid, including quaternion signs for native 50 Hz clips.
 
 ## Citation
 
 ```bibtex
-@misc{xiong2026trackback,
-  title  = {{TrackBack}: Improving Humanoid Motion Executability via Closed-Loop Execution Feedback},
-  author = {Xiong, Tianyu and Lu, Yi and Zhao, Qingrui and Shen, Qiu and Cao, Xun},
-  year   = {2026}
+
+```
+
+```bibtex
+@misc{xiong2026beyondretarget,
+  title={BeyondRetarget: Learning Executable Humanoid Motions Directly from Monocular Video},
+  author={Tianyu Xiong and Yi Lu and Jinrui Wang and Ziqi Liang and Dandan Lei and Xiaoyang Zhou and Xiao-xiao Long and Qiu Shen and Xun Cao},
+  year={2026},
+  eprint={2609.29850},
+  archivePrefix={arXiv},
+  primaryClass={cs.RO},
+  url={https://arxiv.org/abs/2609.29850},
 }
 ```
 
 ## Acknowledgments and license
 
-We thank the authors of BeyondRetarget for video-to-robot estimation, SuperMimic for the differentiable execution stack, SONIC for cross-controller evaluation, and MuJoCo for simulation. TrackBack code and weights are distributed under CC BY-NC 4.0. The MIT notice for the adapted rotation routines is included in the license file. [License](LICENSE)
+We thank the authors of SuperMimic for the differentiable execution stack, SONIC for cross-controller evaluation, and MuJoCo for simulation. TrackBack code and weights are distributed under CC BY-NC 4.0. The MIT notice for the adapted rotation routines is included in the license file. [License](LICENSE)
