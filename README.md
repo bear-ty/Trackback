@@ -1,13 +1,16 @@
 <h1 align="center">TrackBack: Improving Humanoid Motion Executability via Closed-Loop Execution Feedback</h1>
 
 <div align="center">
-  <a href="https://bear-ty.github.io/bear_ty/">Tianyu Xiong</a><sup>1</sup>&emsp;
-  <a href="https://yeelou.github.io/">Yi Lu</a><sup>1</sup>&emsp;
+  <a href="https://bear-ty.github.io/bear_ty/">Tianyu Xiong</a><sup>1,*</sup>&emsp;
+  <a href="https://yeelou.github.io/">Yi Lu</a><sup>1,*</sup>&emsp;
   Qingrui Zhao<sup>1</sup>&emsp;
-  <a href="https://shenqiu.njucite.cn/">Qiu Shen</a><sup>1</sup>&emsp;
+  Xiao-xiao Long<sup>2</sup>&emsp;
+  <a href="https://shenqiu.njucite.cn/">Qiu Shen</a><sup>1,†</sup>&emsp;
   <a href="https://cite.nju.edu.cn/People/Faculty/20190621/i5054.html">Xun Cao</a><sup>1</sup>
 </div>
 <p align="center"><sup>1</sup>School of Electronic Science and Engineering, Nanjing University, Nanjing, China</p>
+<p align="center"><sup>2</sup>School of Intelligence Science and Technology, Nanjing University, Suzhou, China</p>
+<p align="center"><sup>*</sup>Equal contribution &nbsp; <sup>†</sup>Corresponding author</p>
 
 <p align="center">
   <a href="#citation"><img src="https://img.shields.io/badge/arXiv-pending-lightgrey" alt="arXiv identifier pending"></a>
