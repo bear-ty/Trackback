@@ -18,15 +18,17 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-CC_BY--NC_4.0-blue" alt="Creative Commons Attribution-NonCommercial 4.0"></a>
 </p>
 
-TrackBack's plug-in residual adapter refines a Unitree G1 reference in a single millisecond-scale pass. Small, bounded joint edits preserve the commanded root trajectory while improving the root path and global accuracy of the simulated execution.
+![TrackBack teaser comparing raw and refined executions of the same walking motion. At 1.6 seconds, horizontal pelvis error drops from 411 mm to 96 mm.](assets/fig1_teaser.png)
 
-## Release scope & roadmap
+TrackBack's plug-in residual adapter refines a robot's reference motion in a single millisecond-scale pass, substantially improving the global accuracy of the executed motion.
+
+## 📦 Release scope & roadmap
 
 - [x] Pretrained lightweight temporal residual adapter for Unitree G1 (Residual-Only, 242,569 parameters).
 - [x] Standalone single-pass inference and safety-bounded joint editing, with a G1 sitting example and release verification.
 - [ ] Closed-loop execution-feedback training code (planned for a future release).
 
-This release contains the independently trained **Residual-Only** checkpoint. The jointly tuned estimator head, world model, tracking policy and evaluation datasets are outside the release.
+This release includes the independently trained **Residual-Only** checkpoint. The adapter takes a robot's reference motion as direct input and refines its joint angles. The jointly tuned estimator head, world model, tracking policy and evaluation datasets are outside the release.
 
 ## Recommended end-to-end pipeline
 
@@ -36,7 +38,7 @@ For offline video with a moving camera or a long global trajectory, BeyondRetarg
 
 **Backend world model and tracking policy.** We recommend SuperMimic for its differentiable world model and whole-body tracking policy. At inference, TrackBack takes joint angles and a root trajectory and exports these same quantities. The refined reference can also drive an independent tracker such as SONIC through its motion loader, with joint order and quaternion conventions matched to that controller. [SuperMimic](https://github.com/HybridRobotics/supermimic)
 
-## Installation & quickstart
+## 🚀 Installation & quickstart
 
 Use Python 3.10+ with PyTorch and NumPy. From the repository root, run
 
