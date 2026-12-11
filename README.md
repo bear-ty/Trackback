@@ -13,7 +13,7 @@
 <p align="center"><sup>*</sup>Equal contribution &nbsp; <sup>†</sup>Corresponding author</p>
 
 <p align="center">
-  <a href="#citation"><img src="https://img.shields.io/badge/arXiv-pending-lightgrey" alt="arXiv identifier pending"></a>
+  <a href="https://arxiv.org/abs/2612.16392"><img src="https://img.shields.io/badge/arXiv-2612.16392-b31b1b" alt="arXiv:2612.16392"></a>
   <a href="https://bear-ty.github.io/Trackback_web/"><img src="https://img.shields.io/badge/Project-Page-1B7A6E" alt="Project page"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-CC_BY--NC_4.0-blue" alt="Creative Commons Attribution-NonCommercial 4.0"></a>
 </p>
@@ -77,7 +77,15 @@ Each NPZ contains one continuous clip with at least one frame. Motion arrays acc
 ## Citation
 
 ```bibtex
-
+@misc{xiong2026trackbackimprovinghumanoidmotion,
+  title={TrackBack: Improving Humanoid Motion Executability via Closed-Loop Execution Feedback},
+  author={Tianyu Xiong and Yi Lu and Qingrui Zhao and Xiao-Xiao Long and Qiu Shen and Xun Cao},
+  year={2026},
+  eprint={2612.16392},
+  archivePrefix={arXiv},
+  primaryClass={cs.RO},
+  url={https://arxiv.org/abs/2612.16392},
+}
 ```
 
 ```bibtex
